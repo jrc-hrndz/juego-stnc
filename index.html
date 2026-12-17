@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>JUEGO STNC</title><meta name="theme-color" content="#020617"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JUEGO STNC">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#020617;color:#fff;font-family:system-ui,Arial}#c{position:fixed;inset:0;touch-action:none}.bar{position:fixed;left:0;right:0;z-index:5}#top{top:0;padding:8px;background:linear-gradient(#020617ee,#02061788);display:flex;gap:6px;align-items:center;flex-wrap:wrap}#top b{color:#facc15;letter-spacing:1px}.pill{background:#0f172acc;border:1px solid #334155;border-radius:999px;padding:5px 9px;font-size:12px}button{background:#1e293b;color:#fff;border:1px solid #475569;border-radius:12px;padding:10px 11px;font-weight:700;font-size:13px}button.on{background:#b45309;border-color:#facc15;color:#fff}#tools{bottom:0;background:#020617e8;border-top:1px solid #334155;padding:7px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}#log{position:fixed;left:8px;bottom:64px;z-index:4;max-width:78%;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none}#menu{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#1e3a8a,#020617 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}#menu h1{font-size:44px;margin:0;color:#facc15;text-shadow:0 0 25px #f59e0b}#menu button{width:min(320px,90%);padding:16px;font-size:18px;background:#172554}#zoom{position:fixed;right:8px;top:86px;z-index:6;display:flex;flex-direction:column;gap:6px}#zoom button{width:44px;height:44px;font-size:20px;border-radius:50%}#joy{position:fixed;left:18px;bottom:76px;width:104px;height:104px;border-radius:50%;background:#ffffff18;border:1px solid #ffffff55;z-index:7;display:none}#stick{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:#facc15cc}</style></head><body>
+<canvas id="c"></canvas>
+<div id="menu"><div style="font-size:58px">👑🌌</div><h1>JUEGO STNC</h1><div>Creador de Universos<br><b style="color:#facc15">DIOS SUPREMO · Poder ∞ · Intocable</b></div><button id="cont">▶️ CONTINUAR</button><button id="newg">🌌 NUEVA PARTIDA</button><button id="inst">📲 INSTALAR EN MI TELÉFONO</button><small>Tu avance se guarda automáticamente en tu teléfono.</small></div>
+<div class="bar" id="top"><b>JUEGO STNC</b><span class="pill" id="info"></span><span class="pill" id="saved">✓ Guardado</span><button id="back">🌌 Universo</button><button id="speed">⏩ x1</button><button id="pause">⏸</button><button id="save">💾</button></div>
+<div id="zoom"><button id="zin">+</button><button id="zout">−</button></div><div id="log"></div><div id="joy"><div id="stick"></div></div><div class="bar" id="tools"></div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}addEventListener('resize',rs);rs();
+const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[RI(0,a.length-1)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const GN=['Vía Láctea','Andrómeda','Galaxia del Dragón','Galaxia Fénix','Galaxia Corona','Galaxia Abismo','Galaxia Aurora','Galaxia Trueno'],PN=['Aurora','Valoria','Nébula','Zafiro','Ignis','Lunara','Solmar','Veridia','Ónix','Celestia'],TN=['Lunarios','Solarianos','Verdalios','Aqualios','Ignarios','Estelarios','Zafirios','Aurorios'],AN=['Xenorianos','Zarganos','Nebulianos','Kryonianos'],SN=['Secta de la Espada Celestial','Secta del Fuego Eterno','Secta del Trueno','Secta de la Luna','Secta del Dragón'],REALMS=['Despertado','Discípulo','Guerrero Espiritual','Maestro','Gran Maestro','Rey Marcial','Emperador','Semidiós','Dios Menor'],ERAS=['Piedra','Agricultura','Aldeas','Ciudades','Industria','Moderna','Espacial','Galáctica'];
+let S,view='universe',gal=0,planet=null,tool='move',cam={x:0,y:0,z:1},speed=1,paused=false,fx=[],avatar=null,joyv={x:0,y:0};
+function newState(){S={year:1,t:0,galaxies:GN.slice(0,8).map((n,i)=>({name:n,x:R(-900,900),y:R(-600,600),hue:RI(0,360),planets:[]})),tribes:[],agents:[],buildings:[],ships:[],log:[]};addPlanet(0,0,0,'Aurora');log('🌌 Nació tu universo. Crea galaxias y planetas, siembra vida.');}
+function addPlanet(g,px,py,name){let p={name:name||pick(PN)+' '+RI(2,99),x:px,y:py,seed:R(0,9999),hue:pick([95,140,200,25,280]),tiles:[],sea:.45};for(let j=0;j<60;j++){p.tiles[j]=[];for(let i=0;i<90;i++){let v=Math.sin(i*.18+p.seed)*Math.cos(j*.22+p.seed)+R(-.7,.7);p.tiles[j][i]=v<-.15?0:v<.05?1:v<.75?2:v<1.05?3:4}}S.galaxies[g].planets.push(p);return p}
+function log(m){S.log.unshift('Año '+S.year+': '+m);S.log=S.log.slice(0,6);document.getElementById('log').innerHTML=S.log.join('<br>')}
+function save(){try{localStorage.setItem('JUEGO_STNC',JSON.stringify(S));saved.textContent='✓ Guardado '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){saved.textContent='⚠ No se pudo guardar'}}
+function load(){try{let d=localStorage.getItem('JUEGO_STNC');if(d){S=JSON.parse(d);return true}}catch(e){}return false}
+const TOOLS={universe:[['move','✋ Mover'],['galaxy','🌌 Crear Galaxia'],['planet','🪐 Crear Planeta'],['alien','👽 Alienígenas'],['blackhole','🕳️ Agujero Negro'],['supernova','💥 Supernova']],galaxy:[['move','✋ Mover'],['planet','🪐 Crear Planeta'],['alien','👽 Alienígenas'],['blackhole','🕳️ Agujero Negro'],['star','☀️ Crear Estrella']],planet:[['move','✋ Mover'],['life','🌱 Sembrar Vida'],['alien','👽 Alienígenas'],['power','⚡ Despertar Poderes'],['land','🏝️ Tierra'],['water','🌊 Agua'],['forest','🌳 Bosque'],['mountain','⛰️ Montaña'],['rain','🌧️ Lluvia'],['bolt','⚡ Relámpago'],['tornado','🌪️ Tornado'],['flood','🌊 Diluvio'],['bless','✨ Bendición'],['meteor','☄️ Meteorito'],['volcano','🌋 Volcán'],['quake','🫨 Terremoto'],['plague','☠️ Plaga'],['judgment','🔥 Juicio Final'],['evolve','🧠 Evolución'],['peace','🕊️ Paz'],['war','⚔️ Guerra'],['erase','🗑️ Eliminar Civilización'],['avatar','🧍 Ser Humano']]};
+function tools(){let el=document.getElementById('tools');el.innerHTML='';TOOLS[view].forEach(([k,n])=>{let b=document.createElement('button');b.textContent=n;if(tool===k)b.className='on';b.onclick=()=>{if(k==='avatar'){startAvatar()}else{tool=k;tools()}};el.appendChild(b)})}
+function startAvatar(){if(!planet)return;avatar={x:45,y:30};tool='move';joy.style.display='block';cam.z=3;log('👑 Bajaste como humano. Eres INTOCABLE. Todos se arrodillan.');tools()}
+function tribeAt(p,wx,wy,alien){let t={id:Date.now()+Math.random(),name:alien?pick(AN):pick(TN),planet:p.name,gal,alien:!!alien,color:alien?pick(['#4ade80','#22d3ee','#c084fc']):pick(['#f59e0b','#38bdf8','#4ade80','#f472b6','#facc15']),x:wx,y:wy,food:80,tech:alien?3.5:0,power:0,sect:null,religion:null,war:null};S.tribes.push(t);for(let i=0;i<10;i++)spawn(t,wx+R(-2,2),wy+R(-2,2),RI(16,35));log((alien?'👽 Llegaron los ':'🌱 Nacieron los ')+t.name);return t}
+function spawn(t,px,py,age){S.agents.push({t:t.id,x:px,y:py,age:age||0,hp:100,hunger:R(0,40),skin:pick(['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac']),hair:pick(['#111','#3b2314','#6b4423','#d6b25e','#888']),shirt:t.color,realm:-1,ph:R(0,9),tx:px,ty:py})}
+function tile(p,wx,wy){let i=Math.floor(wx),j=Math.floor(wy);return(p.tiles[j]&&p.tiles[j][i])??0}
+function setTile(p,wx,wy,v,r){for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(p.tiles[Math.floor(wy)+j])p.tiles[Math.floor(wy)+j][Math.floor(wx)+i]=v}
+function nearestTribe(wx,wy){let best=null,bd=1e9;S.tribes.filter(t=>planet&&t.planet===planet.name).forEach(t=>{let d=(t.x-wx)**2+(t.y-wy)**2;if(d<bd){bd=d;best=t}});return best}
+function boom(wx,wy,col,n){for(let i=0;i<(n||40);i++)fx.push({x:wx,y:wy,vx:R(-.2,.2),vy:R(-.2,.2),life:R(20,60),col,r:R(2,6)})}
+function useTool(wx,wy,sx,sy){ // wx,wy world coords
+ if(view==='universe'){if(tool==='galaxy'){S.galaxies.push({name:pick(GN)+' '+RI(2,99),x:wx,y:wy,hue:RI(0,360),planets:[]});log('🌌 Creaste una galaxia nueva.')}else{let g=S.galaxies.find(g=>Math.hypot(g.x-wx,g.y-wy)<90/cam.z+40);if(g){gal=S.galaxies.indexOf(g);view='galaxy';cam={x:0,y:0,z:1};if(tool==='planet')addPlanet(gal,R(-300,300),R(-200,200));if(tool==='alien'){let p=addPlanet(gal,R(-250,250),R(-180,180));planet=p;tribeAt(p,45,30,true);view='planet';cam={x:-45,y:-30,z:1.2}}if(tool==='blackhole'){S.galaxies=S.galaxies.filter(q=>q!==g);log('🕳️ Un agujero negro devoró '+g.name)}if(tool==='supernova'){g.planets=[];log('💥 Supernova en '+g.name)}}}
+ }else if(view==='galaxy'){let g=S.galaxies[gal];if(tool==='planet'){addPlanet(gal,wx,wy);log('🪐 Creaste un planeta en '+g.name)}else if(tool==='alien'){planet=addPlanet(gal,wx,wy);tribeAt(planet,45,30,true);view='planet';cam={x:-45,y:-30,z:1.2}}else{let p=g.planets.find(p=>Math.hypot(p.x-wx,p.y-wy)<45/cam.z+25);if(p){planet=p;view='planet';cam={x:-45,y:-30,z:1.1};log('🪐 Entraste a '+p.name)}}}
+ else if(view==='planet'&&planet){let t=nearestTribe(wx,wy);
+  if(tool==='life'||tool==='alien'){if(tile(planet,wx,wy)>0)tribeAt(planet,wx,wy,tool==='alien');else log('🌊 Ahí hay agua, toca la tierra.')}
+  else if(tool==='land')setTile(planet,wx,wy,2,3);else if(tool==='water')setTile(planet,wx,wy,0,3);else if(tool==='forest')setTile(planet,wx,wy,3,2);else if(tool==='mountain')setTile(planet,wx,wy,4,2);
+  else if(tool==='rain'){fx.push({rain:1,x:wx,y:wy,life:180});S.tribes.forEach(q=>q.food+=20);log('🌧️ Lluvia divina. Los cultivos crecen.')}
+  else if(tool==='bolt'){fx.push({bolt:1,x:wx,y:wy,life:18});boom(wx,wy,'#fde047',30);hurt(wx,wy,3,80)}
+  else if(tool==='tornado')fx.push({tornado:1,x:wx,y:wy,life:420});
+  else if(tool==='flood'){planet.sea=Math.min(.8,planet.sea+.18);log('🌊 ¡Diluvio! Sube el mar.');setTimeout(()=>planet.sea=.45,12000)}
+  else if(tool==='bless'){boom(wx,wy,'#facc15',60);S.agents.forEach(a=>{if(Math.hypot(a.x-wx,a.y-wy)<10){a.hp=100;a.hunger=0}});if(t)t.food+=60}
+  else if(tool==='meteor'){boom(wx,wy,'#fb923c',90);setTile(planet,wx,wy,1,3);hurt(wx,wy,5,100);log('☄️ Meteorito divino.')}
+  else if(tool==='volcano'){setTile(planet,wx,wy,4,2);boom(wx,wy,'#ef4444',80);hurt(wx,wy,5,70);log('🌋 Erupción volcánica.')}
+  else if(tool==='quake'){boom(wx,wy,'#a8a29e',50);hurt(wx,wy,8,40);log('🫨 Terremoto.')}
+  else if(tool==='plague'){if(t){S.agents=S.agents.filter(a=>a.t!==t.id||Math.random()>.4);log('☠️ Plaga sobre los '+t.name)}}
+  else if(tool==='judgment'){for(let i=0;i<12;i++)boom(R(5,85),R(5,55),'#f97316',35);hurt(wx,wy,30,60);log('🔥 ¡JUICIO FINAL!')}
+  else if(tool==='power'){if(t&&!t.sect){t.sect=pick(SN);t.power=10;S.agents.filter(a=>a.t===t.id).slice(0,6).forEach(a=>a.realm=0);log('⚡ Los '+t.name+' fundaron la '+t.sect)}}
+  else if(tool==='evolve'){if(t){t.tech=Math.min(7.9,t.tech+1);log('🧠 Los '+t.name+' evolucionaron: Era '+ERAS[Math.floor(t.tech)])}}
+  else if(tool==='peace'){S.tribes.forEach(q=>q.war=null);log('🕊️ Paz divina en todo el mundo.')}
+  else if(tool==='war'){let ts=S.tribes.filter(q=>q.planet===planet.name);if(ts.length>1){ts[0].war=ts[1].id;ts[1].war=ts[0].id;log('⚔️ ¡Guerra entre '+ts[0].name+' y '+ts[1].name+'!')}}
+  else if(tool==='erase'){if(t){S.agents=S.agents.filter(a=>a.t!==t.id);S.buildings=S.buildings.filter(b=>b.t!==t.id);S.tribes=S.tribes.filter(q=>q!==t);boom(t.x,t.y,'#fff',80);log('🗑️ Eliminaste a los '+t.name)}}
+ }
+ tools();save()}
+function hurt(wx,wy,r,d){S.agents.forEach(a=>{if(Math.hypot(a.x-wx,a.y-wy)<r)a.hp-=d})}
+function tick(){if(paused)return;S.t+=speed;if(S.t%60<speed){S.year++;if(S.year%3===0)save()}
+ // tribes
+ S.tribes.forEach(t=>{let pop=S.agents.filter(a=>a.t===t.id);if(!pop.length)return;t.tech=Math.min(7.9,t.tech+(t.alien?.0016:.0007)*speed);if(t.sect)t.power=Math.min(9999,t.power+.05*speed);
+  if(!t.religion&&pop.length>14&&Math.random()<.002){t.religion=pick(['Culto de la Estrella','Fe del Fuego Eterno','Orden de la Luna Madre','Iglesia de la Aurora']);log('🛕 Los '+t.name+' crearon una religión: '+t.religion)}
+  if(Math.random()<.01*speed&&pop.length>6){let b=pick(['house','farm','temple','tower','lab','base']);S.buildings.push({t:t.id,k:b,x:t.x+R(-7,7),y:t.y+R(-5,5),planet:t.planet});if(b==='farm')t.food+=40}
+  if(t.tech>=6&&Math.random()<.004*speed){S.ships.push({t:t.id,x:R(-300,300),y:R(-200,200),vx:R(-1,1),vy:R(-.6,.6),gal:t.gal});log('🚀 Los '+t.name+' lanzaron una nave. Era '+ERAS[Math.floor(t.tech)])}
+  let others=S.tribes.filter(q=>q!==t&&q.planet===t.planet);if(others.length&&!t.war&&Math.random()<.0006*speed){let o=pick(others);t.war=o.id;o.war=t.id;log('⚔️ ¡Guerra! '+t.name+' contra '+o.name)}
+ });
+ // agents
+ for(let a of S.agents){let t=S.tribes.find(q=>q.id===a.t);if(!t)continue;a.age+=.002*speed;a.hunger+=.03*speed;a.ph+=.25*speed;
+  if(Math.random()<.01){a.tx=t.x+R(-9,9);a.ty=t.y+R(-7,7);let p=S.galaxies[t.gal]?.planets.find(p=>p.name===t.planet);if(p&&tile(p,a.tx,a.ty)===0){a.tx=a.x;a.ty=a.y}}
+  let foe=t.war?S.agents.find(q=>q.t===t.war&&Math.hypot(q.x-a.x,q.y-a.y)<14):null;
+  if(foe){a.tx=foe.x;a.ty=foe.y;if(Math.hypot(foe.x-a.x,foe.y-a.y)<1.2){foe.hp-=(a.realm>=0?3+a.realm*2:1.2)*speed;if(Math.random()<.1)boom(foe.x,foe.y,a.realm>=0?'#67e8f9':'#ef4444',3)}}
+  let dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>.2){a.x+=dx/d*.045*speed;a.y+=dy/d*.045*speed;a.moving=1}else a.moving=0;
+  if(a.hunger>70&&t.food>0){t.food-=2;a.hunger=10}
+  if(a.realm>=0&&Math.random()<.0008*speed&&a.realm<8){a.realm++;log('⚡ Un cultivador subió a '+REALMS[a.realm]+' ('+t.name+')')}
+  if(a.age>18&&a.age<45&&Math.random()<.00035*speed&&S.agents.length<420){spawn(t,a.x,a.y,0);t.food-=3}
+ }
+ S.agents=S.agents.filter(a=>a.hp>0&&a.age<95&&a.hunger<160);
+ S.ships.forEach(s=>{s.x+=s.vx*speed;s.y+=s.vy*speed;if(Math.abs(s.x)>450)s.vx*=-1;if(Math.abs(s.y)>300)s.vy*=-1});
+ fx.forEach(f=>{f.life-=speed;if(f.tornado){f.x+=R(-.08,.08);f.y+=R(-.05,.05);hurt(f.x,f.y,2.5,1.5*speed)}if(f.vx!==undefined){f.x+=f.vx;f.y+=f.vy}});fx=fx.filter(f=>f.life>0);
+ if(avatar){avatar.x=cl(avatar.x+joyv.x*.14*speed,1,88);avatar.y=cl(avatar.y+joyv.y*.14*speed,1,58);cam.x=-avatar.x;cam.y=-avatar.y}
+}
+function w2s(wx,wy,scale){return[(wx+cam.x)*scale*cam.z+W/2,(wy+cam.y)*scale*cam.z+H/2]}
+function drawHuman(sx,sy,s,a,t){let bob=a.moving?Math.sin(a.ph)*s*.06:0,leg=a.moving?Math.sin(a.ph)*s*.22:0;
+ if(a.realm>=0){x.beginPath();x.arc(sx,sy-s*.5,s*(.75+a.realm*.09),0,7);x.fillStyle=`hsla(${190+a.realm*18},100%,65%,.25)`;x.fill()}
+ x.fillStyle='#0006';x.beginPath();x.ellipse(sx,sy+s*.12,s*.34,s*.1,0,0,7);x.fill();
+ x.strokeStyle='#334155';x.lineWidth=s*.17;x.lineCap='round';x.beginPath();x.moveTo(sx,sy-s*.42+bob);x.lineTo(sx-leg,sy);x.moveTo(sx,sy-s*.42+bob);x.lineTo(sx+leg,sy);x.stroke();
+ x.strokeStyle=a.skin;x.lineWidth=s*.13;x.beginPath();x.moveTo(sx,sy-s*.82+bob);x.lineTo(sx-leg*.8,sy-s*.42+bob);x.moveTo(sx,sy-s*.82+bob);x.lineTo(sx+leg*.8,sy-s*.42+bob);x.stroke();
+ x.fillStyle=a.realm>=0?'#312e81':a.shirt;x.beginPath();x.roundRect(sx-s*.27,sy-s*1.02+bob,s*.54,s*.68,s*.16);x.fill();
+ x.fillStyle=t&&t.alien?'#86efac':a.skin;x.beginPath();x.arc(sx,sy-s*1.24+bob,s*.27,0,7);x.fill();
+ x.fillStyle=a.age>65?'#ddd':a.hair;x.beginPath();x.arc(sx,sy-s*1.34+bob,s*.27,Math.PI,0);x.fill();
+ if(s>14){x.fillStyle='#111';x.beginPath();x.arc(sx-s*.09,sy-s*1.24+bob,Math.max(1,s*.035),0,7);x.arc(sx+s*.09,sy-s*1.24+bob,Math.max(1,s*.035),0,7);x.fill()}}
+function draw(){x.setTransform(1,0,0,1,0,0);let grd=x.createRadialGradient(W/2,H/2,50,W/2,H/2,Math.max(W,H));grd.addColorStop(0,'#0b1533');grd.addColorStop(1,'#01030a');x.fillStyle=grd;x.fillRect(0,0,W,H);
+ for(let i=0;i<180;i++){let sx=(i*137.5%(W)),sy=(i*89.3%(H));x.fillStyle=`rgba(255,255,255,${.35+.6*Math.abs(Math.sin(Date.now()/900+i))})`;x.fillRect(sx,sy,2,2)}
+ if(view!=='planet'){let list=view==='universe'?S.galaxies.map(g=>({x:g.x,y:g.y,name:g.name,hue:g.hue,r:70,sub:g.planets.length+' planetas'})):S.galaxies[gal].planets.map(p=>({x:p.x,y:p.y,name:p.name,hue:p.hue,r:30,sub:S.tribes.filter(t=>t.planet===p.name).length+' civilizaciones'}));
+  list.forEach(o=>{let[sx,sy]=w2s(o.x,o.y,1);let r=o.r*cam.z*devicePixelRatio;if(sx<-r||sy<-r||sx>W+r||sy>H+r)return;
+   if(view==='universe'){for(let arm=0;arm<3;arm++)for(let i=0;i<55;i++){let a=arm*2.1+i*.11+Date.now()/9000,d=i/55*r;let px=sx+Math.cos(a)*d,py=sy+Math.sin(a)*d*.55;x.fillStyle=`hsla(${o.hue},90%,${75-i/2}%,${.8-i/80})`;x.beginPath();x.arc(px,py,Math.max(1,r*.035*(1-i/70)),0,7);x.fill()}}
+   else{let g2=x.createRadialGradient(sx-r*.35,sy-r*.35,r*.1,sx,sy,r);g2.addColorStop(0,`hsl(${o.hue},80%,72%)`);g2.addColorStop(.55,`hsl(${o.hue},70%,42%)`);g2.addColorStop(1,'#020617');x.fillStyle=g2;x.beginPath();x.arc(sx,sy,r,0,7);x.fill();x.strokeStyle='#7dd3fc88';x.stroke()}
+   x.fillStyle='#fff';x.font=`bold ${14*devicePixelRatio}px system-ui`;x.textAlign='center';x.fillText(o.name,sx,sy+r+18*devicePixelRatio);x.font=`${11*devicePixelRatio}px system-ui`;x.fillStyle='#cbd5e1';x.fillText(o.sub,sx,sy+r+34*devicePixelRatio)});
+  if(view==='galaxy')S.ships.filter(s=>s.gal===gal).forEach(s=>{let[sx,sy]=w2s(s.x,s.y,1);x.font=`${18*devicePixelRatio}px serif`;x.fillText('🚀',sx,sy)});
+ }else if(planet){let scale=13*devicePixelRatio;let cols=['#075985','#e7c98a','#3f9e4d','#166534','#78716c'];
+  for(let j=0;j<60;j++)for(let i=0;i<90;i++){let[sx,sy]=w2s(i,j,scale);let sz=scale*cam.z+1;if(sx<-sz||sy<-sz||sx>W+sz||sy>H+sz)continue;let v=planet.tiles[j][i];x.fillStyle=v===0?(planet.sea>.5?'#0369a1':'#075985'):cols[v];x.fillRect(sx,sy,sz,sz);if(v===3&&cam.z>.7){x.font=`${sz*.95}px serif`;x.fillText('🌲',sx+sz/2,sy+sz*.85)}if(v===4&&cam.z>.7){x.font=`${sz*.9}px serif`;x.fillText('⛰️',sx+sz/2,sy+sz*.85)}}
+  S.buildings.filter(b=>b.planet===planet.name).forEach(b=>{let[sx,sy]=w2s(b.x,b.y,scale);let sz=scale*cam.z;x.font=`${sz*1.25}px serif`;x.textAlign='center';x.fillText({house:'🏠',farm:'🌾',temple:'🛕',tower:'🗼',lab:'🔬',base:'🏰'}[b.k]||'🏠',sx,sy)});
+  S.agents.forEach(a=>{let t=S.tribes.find(q=>q.id===a.t);if(!t||t.planet!==planet.name)return;let[sx,sy]=w2s(a.x,a.y,scale);if(sx<-40||sy<-40||sx>W+40||sy>H+40)return;let s=scale*cam.z*(a.age<12?.55:1);if(s<7){x.fillStyle=t.color;x.beginPath();x.arc(sx,sy,Math.max(2,s*.35),0,7);x.fill()}else drawHuman(sx,sy,s,a,t)});
+  if(avatar){let[sx,sy]=w2s(avatar.x,avatar.y,scale);let s=scale*cam.z*1.25;x.beginPath();x.arc(sx,sy-s*.6,s*1.15,0,7);x.fillStyle='rgba(250,204,21,.28)';x.fill();drawHuman(sx,sy,s,{age:30,skin:'#f1c27d',hair:'#111',shirt:'#facc15',realm:8,ph:Date.now()/130,moving:Math.abs(joyv.x)+Math.abs(joyv.y)>.1},null);x.font=`${s}px serif`;x.fillText('👑',sx,sy-s*1.65)}
+  fx.forEach(f=>{let[sx,sy]=w2s(f.x,f.y,scale);if(f.rain){x.strokeStyle='#7dd3fc';for(let i=0;i<70;i++){let rx=sx+R(-130,130)*devicePixelRatio,ry=sy+R(-90,90)*devicePixelRatio;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-4,ry+14*devicePixelRatio);x.stroke()}}else if(f.bolt){x.strokeStyle='#fef08a';x.lineWidth=4*devicePixelRatio;x.beginPath();x.moveTo(sx,sy-220*devicePixelRatio);x.lineTo(sx+18*devicePixelRatio,sy-90*devicePixelRatio);x.lineTo(sx-10*devicePixelRatio,sy);x.stroke()}else if(f.tornado){x.font=`${64*devicePixelRatio}px serif`;x.fillText('🌪️',sx,sy)}else{x.fillStyle=f.col;x.beginPath();x.arc(sx,sy,f.r*devicePixelRatio,0,7);x.fill()}});
+ }
+ info.textContent=(view==='universe'?'🌌 Universo':view==='galaxy'?'🌌 '+S.galaxies[gal].name:'🪐 '+planet.name)+' · Año '+S.year+' · 👥 '+S.agents.length+' · 🏛️ '+S.tribes.length;
+ requestAnimationFrame(()=>{tick();draw()})}
+// touch camera
+let pts=new Map(),moved=0,lastPinch=0;
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;let p=pts.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===2){let a=[...pts.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch)cam.z=cl(cam.z*d/lastPinch,.25,6);lastPinch=d;moved=99}
+ else if(tool==='move'||moved>8){let scale=view==='planet'?13:1;cam.x+=dx/(scale*cam.z);cam.y+=dy/(scale*cam.z);moved+=Math.abs(dx)+Math.abs(dy)}});
+cv.addEventListener('pointerup',e=>{pts.delete(e.pointerId);lastPinch=0;if(moved<9&&tool!=='move'||moved<9&&view!=='planet'){let scale=view==='planet'?13:1;let wx=(e.clientX-innerWidth/2)/(scale*cam.z)-cam.x,wy=(e.clientY-innerHeight/2)/(scale*cam.z)-cam.y;useTool(wx,wy)}});
+cv.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
+zin.onclick=()=>cam.z=cl(cam.z*1.3,.25,6);zout.onclick=()=>cam.z=cl(cam.z/1.3,.25,6);
+back.onclick=()=>{if(view==='planet'){view='galaxy';avatar=null;joy.style.display='none'}else if(view==='galaxy')view='universe';cam={x:0,y:0,z:1};tool='move';tools()};
+speed.onclick=()=>{speed=speed===1?3:speed===3?10:1;speedEl()};function speedEl(){document.getElementById('speed').textContent='⏩ x'+speed}
+pause.onclick=()=>{paused=!paused;pause.textContent=paused?'▶️':'⏸'};saveBtn=document.getElementById('save');saveBtn.onclick=()=>{save();log('💾 Partida guardada.')};
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+inst.onclick=async()=>{if(deferred){deferred.prompt()}else alert('Para instalar JUEGO STNC:\n\n1. Toca los 3 puntitos ⋮ de Chrome\n2. Toca "Instalar app" o "Añadir a pantalla principal"\n3. Toca Instalar/Añadir\n\nYa te queda el icono en tu pantalla.')};
+cont.onclick=()=>{if(!load())newState();menu.style.display='none';tools();log(S.log[0]||'▶️ Continúa tu universo.')};
+newg.onclick=()=>{if(confirm('¿Empezar una partida nueva? Se borra la anterior.')){newState();save();menu.style.display='none';tools()}};
+if(!load())newState();document.getElementById('log').innerHTML=S.log.join('<br>');tools();draw();setInterval(save,8000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// joystick
+let joyOn=false;joy.addEventListener('pointerdown',e=>joyOn=true);addEventListener('pointerup',()=>{joyOn=false;joyv={x:0,y:0};stick.style.left='32px';stick.style.top='32px'});
+joy.addEventListener('pointermove',e=>{if(!joyOn)return;let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+52),dy=e.clientY-(r.top+52),d=Math.max(1,Math.hypot(dx,dy)),m=Math.min(34,d);joyv={x:dx/d*m/34,y:dy/d*m/34};stick.style.left=(32+joyv.x*32)+'px';stick.style.top=(32+joyv.y*32)+'px'});
+</script></body></html>
